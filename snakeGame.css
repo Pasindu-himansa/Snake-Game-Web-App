@@ -2,3 +2,9 @@ body {
   font-family: "Courier New", Courier, monospace;
   text-align: center;
 }
+
+canvas {
+  border: 10px solid blue;
+  box-sizing: content-box;
+  border-radius: 30px;
+}

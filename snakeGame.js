@@ -98,7 +98,31 @@ function changeDirection(e) {
   }
 }
 
-function placeFood() {
+/*function placeFood() {
   foodX = Math.floor(Math.random() * cols) * blockSize;
   foodY = Math.floor(Math.random() * rows) * blockSize;
+} */
+function placeFood() {
+  let valid = false;
+
+  while (!valid) {
+    foodX = Math.floor(Math.random() * cols) * blockSize;
+    foodY = Math.floor(Math.random() * rows) * blockSize;
+
+    valid = true;
+
+    // check head
+    if (foodX === snakeX && foodY === snakeY) {
+      valid = false;
+      continue;
+    }
+
+    // check body
+    for (let i = 0; i < snakeBody.length; i++) {
+      if (foodX === snakeBody[i][0] && foodY === snakeBody[i][1]) {
+        valid = false;
+        break;
+      }
+    }
+  }
 }
