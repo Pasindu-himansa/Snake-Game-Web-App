@@ -1,9 +1,21 @@
 //board
 var blockSize = 25;
 var rows = 20;
-var cols = 20;
+var cols = 50;
 var board;
 var context;
+
+//snake speed
+var gameInterval;
+var speed = 10; // default speed (frames per second)
+
+//pause the game
+
+var isPaused = false;
+
+//score systems
+
+var score = 0;
 
 //snake head
 var snakeX = blockSize * 5;
@@ -28,59 +40,76 @@ window.onload = function () {
   placeFood();
   document.addEventListener("keyup", changeDirection);
   //update();
-  setInterval(update, 1000 / 10); //every 100 ms
+  gameInterval = setInterval(update, 1000 / speed);
+};
 
-  function update() {
-    if (gameOver) {
-      return;
-    }
+function update() {
+  if (gameOver || isPaused) return;
+  if (gameOver) {
+    return;
+  }
 
-    context.fillStyle = "black";
-    context.fillRect(0, 0, board.width, board.height);
+  context.fillStyle = "black";
+  context.fillRect(0, 0, board.width, board.height);
 
-    context.fillStyle = "red";
-    context.fillRect(foodX, foodY, blockSize, blockSize);
+  context.fillStyle = "red";
+  context.beginPath();
+  context.arc(
+    foodX + blockSize / 2,
+    foodY + blockSize / 2,
+    blockSize / 2,
+    0,
+    Math.PI * 2
+  );
+  context.fill();
 
-    if (snakeX == foodX && snakeY == foodY) {
-      snakeBody.push([foodX, foodY]);
-      placeFood();
-    }
+  /*if (snakeX == foodX && snakeY == foodY) {
+    snakeBody.push([foodX, foodY]);
+    placeFood();
+  }*/
 
-    for (let i = snakeBody.length - 1; i > 0; i--) {
-      snakeBody[i] = snakeBody[i - 1];
-    }
+  if (snakeX == foodX && snakeY == foodY) {
+    snakeBody.push([foodX, foodY]);
+    score += 10; // add score
+    updateScore();
+    placeFood();
+  }
 
-    if (snakeBody.length) {
-      snakeBody[0] = [snakeX, snakeY];
-    }
+  for (let i = snakeBody.length - 1; i > 0; i--) {
+    snakeBody[i] = snakeBody[i - 1];
+  }
 
-    snakeX += velocityX * blockSize;
-    snakeY += velocityY * blockSize;
-    context.fillStyle = "lime";
-    context.fillRect(snakeX, snakeY, blockSize, blockSize);
+  if (snakeBody.length) {
+    snakeBody[0] = [snakeX, snakeY];
+  }
 
-    for (let i = 0; i < snakeBody.length; i++)
-      context.fillRect(snakeBody[i][0], snakeBody[i][1], blockSize, blockSize);
+  snakeX += velocityX * blockSize;
+  snakeY += velocityY * blockSize;
+  context.fillStyle = "lime";
+  context.fillRect(snakeX, snakeY, blockSize, blockSize);
 
-    //game over condition
-    if (
-      snakeX < 0 ||
-      snakeX >= cols * blockSize ||
-      snakeY < 0 ||
-      snakeY >= rows * blockSize
-    ) {
+  for (let i = 0; i < snakeBody.length; i++)
+    context.fillRect(snakeBody[i][0], snakeBody[i][1], blockSize, blockSize);
+
+  //game over condition
+  if (
+    snakeX < 0 ||
+    snakeX >= cols * blockSize ||
+    snakeY < 0 ||
+    snakeY >= rows * blockSize
+  ) {
+    gameOver = true;
+    alert("Game Over");
+  }
+
+  for (let i = 0; i < snakeBody.length; i++) {
+    if (snakeX == snakeBody[i][0] && snakeY == snakeBody[i][1]) {
       gameOver = true;
-      alert("Game Over");
-    }
 
-    for (let i = 0; i < snakeBody.length; i++) {
-      if (snakeX == snakeBody[i][0] && snakeY == snakeBody[i][1]) {
-        gameOver = true;
-        alert("gameOver");
-      }
+      alert("Game Over\nScore: " + score);
     }
   }
-};
+}
 
 function changeDirection(e) {
   if (e.code == "ArrowUp" && velocityY != 1) {
@@ -96,12 +125,13 @@ function changeDirection(e) {
     velocityX = 1;
     velocityY = 0;
   }
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space") {
+      isPaused = !isPaused; // toggle pause
+    }
+  });
 }
 
-/*function placeFood() {
-  foodX = Math.floor(Math.random() * cols) * blockSize;
-  foodY = Math.floor(Math.random() * rows) * blockSize;
-} */
 function placeFood() {
   let valid = false;
 
@@ -125,4 +155,13 @@ function placeFood() {
       }
     }
   }
+}
+function setSpeed(newSpeed) {
+  speed = newSpeed;
+  clearInterval(gameInterval); // stop current interval
+  gameInterval = setInterval(update, 1000 / speed); // restart with new speed
+}
+
+function updateScore() {
+  document.getElementById("scoreBar").innerText = "Score: " + score;
 }
